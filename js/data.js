@@ -5,10 +5,10 @@
 
 // Các nhóm kỹ thuật (theo slide của thầy)
 const GROUPS = [
-  { id: "quaylui",  name: "Quay lui",        icon: "↩" },
-  { id: "qhd",      name: "Quy hoạch động",  icon: "▦" },
-  { id: "nhanhcan", name: "Nhánh cận",       icon: "✂" },
-  { id: "dothi",    name: "Đồ thị",          icon: "◉" }
+  { id: "quaylui", name: "Quay lui", icon: "↩" },
+  { id: "qhd", name: "Quy hoạch động", icon: "▦" },
+  { id: "nhanhcan", name: "Nhánh cận", icon: "✂" },
+  { id: "dothi", name: "Đồ thị", icon: "◉" }
 ];
 
 /* Mỗi thuật toán gồm:
@@ -24,8 +24,10 @@ const ALGORITHMS = [
     group: "quaylui",
     short: "Liệt kê tất cả cấu hình bằng cách thử từng khả năng cho mỗi vị trí.",
     inputs: [
-      { key: "type", label: "Bài toán", type: "select",
-        options: ["Dãy nhị phân n bit", "Hoán vị của n phần tử", "Tổ hợp chập m của n"] },
+      {
+        key: "type", label: "Bài toán", type: "select",
+        options: ["Dãy nhị phân n bit", "Hoán vị của n phần tử", "Tổ hợp chập m của n"]
+      },
       { key: "n", label: "n", type: "number", value: 3, min: 1, max: 6 },
       { key: "m", label: "m (cho tổ hợp)", type: "number", value: 2, min: 1, max: 6 }
     ],
@@ -75,7 +77,7 @@ const ALGORITHMS = [
       "  chuyển đĩa A -> C",
       "  hanoi(n-1, B, A, C)"
     ],
-    complexity: "O(2ⁿ) — cần đúng 2ⁿ − 1 bước"
+    complexity: "O(2ⁿ) — cần đúng 2ⁿ - 1 bước"
   },
   {
     id: "fibonacci",
@@ -84,8 +86,10 @@ const ALGORITHMS = [
     short: "So sánh số lần gọi hàm giữa đệ quy thường và quy hoạch động.",
     inputs: [
       { key: "n", label: "n", type: "number", value: 6, min: 1, max: 10 },
-      { key: "mode", label: "Cách giải", type: "select",
-        options: ["Đệ quy thường", "Quy hoạch động (lưu kết quả)"] }
+      {
+        key: "mode", label: "Cách giải", type: "select",
+        options: ["Đệ quy thường", "Quy hoạch động (lưu kết quả)"]
+      }
     ],
     pseudo: [
       "fib(n):",
@@ -114,7 +118,7 @@ const ALGORITHMS = [
       "      F[i][w] = max(F[i][w], F[i-1][w-a[i]] + c[i])",
       "return F[n][b]"
     ],
-    complexity: "O(n × b)"
+    complexity: "O(n x b)"
   },
   {
     id: "tsp",
@@ -122,8 +126,10 @@ const ALGORITHMS = [
     group: "nhanhcan",
     short: "Tìm hành trình đi qua mọi thành phố đúng 1 lần, quay về điểm đầu, chi phí nhỏ nhất.",
     inputs: [
-      { key: "matrix", label: "Ma trận chi phí", type: "matrix",
-        value: "0 20 42 35\n20 0 30 34\n42 30 0 12\n35 34 12 0" }
+      {
+        key: "matrix", label: "Ma trận chi phí", type: "matrix",
+        value: "0 20 42 35\n20 0 30 34\n42 30 0 12\n35 34 12 0"
+      }
     ],
     pseudo: [
       "Try(i):",
@@ -144,8 +150,10 @@ const ALGORITHMS = [
     short: "Thăm tất cả các đỉnh của đồ thị theo chiều rộng hoặc chiều sâu.",
     inputs: [
       { key: "mode", label: "Thuật toán", type: "select", options: ["BFS (chiều rộng)", "DFS (chiều sâu)"] },
-      { key: "matrix", label: "Ma trận kề", type: "matrix",
-        value: "0 1 1 0 0\n1 0 0 1 0\n1 0 0 1 1\n0 1 1 0 1\n0 0 1 1 0" },
+      {
+        key: "matrix", label: "Ma trận kề", type: "matrix",
+        value: "0 1 1 0 0\n1 0 0 1 0\n1 0 0 1 1\n0 1 1 0 1\n0 0 1 1 0"
+      },
       { key: "start", label: "Đỉnh bắt đầu", type: "number", value: 1, min: 1, max: 10 }
     ],
     pseudo: [
@@ -165,8 +173,10 @@ const ALGORITHMS = [
     group: "dothi",
     short: "Tìm đường đi ngắn nhất từ một đỉnh đến các đỉnh khác (trọng số không âm).",
     inputs: [
-      { key: "matrix", label: "Ma trận trọng số (0 = không có cạnh)", type: "matrix",
-        value: "0 4 1 0 0\n4 0 2 5 0\n1 2 0 8 10\n0 5 8 0 2\n0 0 10 2 0" },
+      {
+        key: "matrix", label: "Ma trận trọng số (0 = không có cạnh)", type: "matrix",
+        value: "0 4 1 0 0\n4 0 2 5 0\n1 2 0 8 10\n0 5 8 0 2\n0 0 10 2 0"
+      },
       { key: "start", label: "Đỉnh đầu", type: "number", value: 1, min: 1, max: 10 },
       { key: "end", label: "Đỉnh cuối", type: "number", value: 5, min: 1, max: 10 }
     ],
