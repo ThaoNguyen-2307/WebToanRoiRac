@@ -48,9 +48,9 @@ function oMaTranHTML(inp) {
       <div class="omt-khung-luoi"><table class="omt-luoi"></table></div>
       <textarea name="${inp.key}" rows="6" spellcheck="false" hidden>${inp.value}</textarea>
       <div class="omt-nut">
-        <button type="button" class="btn sm" data-omt="ngaunhien">🎲 Ngẫu nhiên</button>
+        <button type="button" class="btn sm" data-omt="ngaunhien">Ngẫu nhiên</button>
         <button type="button" class="btn sm" data-omt="xoa">Xóa hết</button>
-        <button type="button" class="btn sm" data-omt="chu">✎ Nhập dạng chữ</button>
+        <button type="button" class="btn sm" data-omt="chu">Nhập dạng chữ</button>
       </div>
       <small class="hint omt-goi-y-chu" hidden>Mỗi dòng là 1 hàng, các số cách nhau bởi dấu cách. Có thể dán cả ma trận vào đây.</small>
       ${goiY}
@@ -98,8 +98,10 @@ function ganOMaTran(algo) {
       if (!kq.mt || typeof veDoThi !== "function") { xem.innerHTML = ""; return; }
       const mt = kq.mt, n = mt.length;
       xem.innerHTML = `<span class="omt-xem-tieu-de">Xem trước đồ thị (${n} đỉnh${doiXungMT(mt) ? ", vô hướng" : ", có hướng"})</span>` +
-        veDoThi({ n, mt, coHuong: !doiXungMT(mt), nhanCanh: inp.ngauNhien?.kieu !== "01" && n <= 7,
-                  chiCanhTo: false, lopCanh: () => "" });
+        veDoThi({
+          n, mt, coHuong: !doiXungMT(mt), nhanCanh: inp.ngauNhien?.kieu !== "01" && n <= 7,
+          chiCanhTo: false, lopCanh: () => ""
+        });
     }
 
     function chuyenCheDo(chu) {
@@ -110,7 +112,7 @@ function ganOMaTran(algo) {
       $('[data-omt="xoa"]').hidden = chu;
       oChu.hidden = !chu;
       $(".omt-goi-y-chu").hidden = !chu;
-      $('[data-omt="chu"]').textContent = chu ? "▦ Nhập dạng bảng" : "✎ Nhập dạng chữ";
+      $('[data-omt="chu"]').textContent = chu ? "▦ Nhập dạng bảng" : "Nhập dạng chữ";
       if (chu) oChu.rows = Math.min(14, Math.max(4, (st.mt?.length || 4) + 1));
     }
 
@@ -181,9 +183,11 @@ function ganOMaTran(algo) {
       const o = ev.target;
       if (!o.classList?.contains("omt-o")) return;
       const i = +o.dataset.i, j = +o.dataset.j, n = st.mt.length;
-      const di = { ArrowUp: [-1, 0], ArrowDown: [1, 0], Enter: [1, 0],
-                   ArrowLeft: o.selectionStart === 0 ? [0, -1] : null,
-                   ArrowRight: o.selectionEnd === o.value.length ? [0, 1] : null }[ev.key];
+      const di = {
+        ArrowUp: [-1, 0], ArrowDown: [1, 0], Enter: [1, 0],
+        ArrowLeft: o.selectionStart === 0 ? [0, -1] : null,
+        ArrowRight: o.selectionEnd === o.value.length ? [0, 1] : null
+      }[ev.key];
       if (!di) return;
       ev.preventDefault();
       let a = i, b = j;
