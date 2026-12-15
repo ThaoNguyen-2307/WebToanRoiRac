@@ -59,12 +59,12 @@ DE_BAI.nhau = ({ n, timKiem }) => {
   const soLG = SO_LOI_GIAI_HAU[n];
   const tatCa = timKiem === "Tất cả lời giải";
   return {
-    tom: `Đặt ${n} quân hậu lên bàn cờ ${n}×${n} không ăn nhau.`,
-    noiDung: `Đặt <b>${n}</b> quân hậu lên bàn cờ <b>${n} × ${n}</b> sao cho không có 2 quân nào ăn được nhau,
+    tom: `Đặt ${n} quân hậu lên bàn cờ ${n}x${n} không ăn nhau.`,
+    noiDung: `Đặt <b>${n}</b> quân hậu lên bàn cờ <b>${n} x ${n}</b> sao cho không có 2 quân nào ăn được nhau,
       tức là không có 2 quân nào nằm <b>cùng hàng, cùng cột hoặc cùng đường chéo</b>.`,
-    canTim: (tatCa ? "<b>Tất cả</b> các cách đặt." : "<b>Một</b> cách đặt (lời giải đầu tiên tìm được).")
-      + (soLG === 0 ? ` Bàn cờ ${n}×${n} <b>không có</b> cách đặt nào, hãy xem máy thử hết mọi khả năng.`
-        : soLG != null ? ` Bàn cờ ${n}×${n} có tất cả <b>${so(soLG)}</b> lời giải.` : "")
+    canTim: (tatCa ? "<b>Tất cả</b> các cách đặt." : "<b>Một</b> cách đặt, đó là lời giải đầu tiên tìm được.")
+      + (soLG === 0 ? ` Bàn cờ ${n}x${n} <b>không có</b> cách đặt nào, hãy xem máy thử hết mọi khả năng.`
+        : soLG != null ? ` Bàn cờ ${n}x${n} có tất cả <b>${so(soLG)}</b> lời giải.` : "")
   };
 };
 
@@ -142,7 +142,7 @@ DE_BAI.bfsdfs = ({ matrix: mt, start, mode }) => {
       Bắt đầu từ <b>đỉnh ${start}</b>, đi theo các cạnh để thăm tất cả các đỉnh đi tới được, mỗi đỉnh 1 lần,
       theo kiểu ${bfs ? "<b>chiều rộng</b>: thăm các đỉnh gần trước, xa sau" : "<b>chiều sâu</b>: đi sâu theo 1 nhánh đến cùng rồi mới quay lại"}.`,
     them: hinhDeBai(mt, false, i => (i === start - 1 ? "hien-tai" : "")),
-    canTim: "<b>Thứ tự thăm</b> các đỉnh (khi có nhiều đỉnh kề, xét đỉnh số nhỏ trước)."
+    canTim: "<b>Thứ tự thăm</b> các đỉnh. Khi có nhiều đỉnh kề, xét đỉnh số nhỏ trước."
   };
 };
 
