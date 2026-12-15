@@ -1,26 +1,13 @@
-/* =========================================================
-   main.js — XỬ LÝ giao diện
-   1. Vẽ menu bên trái
-   2. Điều hướng trang (trang chủ <-> trang thuật toán)
-   3. Vẽ trang thuật toán (nhập liệu, mô phỏng, mã giả, nhật ký)
-   4. Bộ điều khiển mô phỏng (Tiếp / Lùi / Tự chạy / Đặt lại)
-   ========================================================= */
-
 const app = document.getElementById("app");
 const sidebar = document.getElementById("sidebar");
 
-/* Phần Firebase (js/trang-khach.js) nạp sau file này. Khi sẵn sàng nó gọi __baoSanSang(App).
-   Dùng: const App = await sanSang;  App.layViDu(...), App.luuLichSu(...)
-   Nếu Firebase lỗi / chưa cấu hình, web vẫn chạy bình thường như khách.             */
 const sanSang = new Promise(resolve => { window.__baoSanSang = resolve; });
 
-/* ---------- 1. CỘT BÊN TRÁI: LỊCH SỬ MÔ PHỎNG ----------
-   Máy tính: chỉ hiện lịch sử (chọn thuật toán bằng menu ngang phía trên).
-   Điện thoại: menu ngang bị ẩn nên hiện thêm danh sách thuật toán ở cuối.     */
+// Cột bên trái: lịch sử mô phỏng
 function renderSidebar() {
   let html = `
     <a href="#/" class="nav-home">⌂ Trang chủ</a>
-    <div class="nav-title">🕘 Lịch sử mô phỏng</div>
+    <div class="nav-title">Lịch sử mô phỏng</div>
     <div id="historyList"><p class="history-empty">Đang tải...</p></div>
 
     <div class="mobile-only">`;
@@ -68,7 +55,6 @@ async function veLichSu() {
     return;
   }
 
-  // Chia nhóm theo ngày: Hôm nay / Hôm qua / 7 ngày qua / Cũ hơn
   const nhom = {};
   ds.forEach((h, i) => { (nhom[tenNgay(h.createdAt)] ||= []).push({ ...h, i }); });
 
@@ -89,7 +75,7 @@ async function veLichSu() {
       dienDuLieu(h.values);
       addLog("Đã nạp lại dữ liệu từ lịch sử. Bấm \"Bắt đầu mô phỏng\" để chạy.");
     } else {
-      try { sessionStorage.setItem("napLai", JSON.stringify({ algoId: h.algoId, values: h.values })); } catch (e) {}
+      try { sessionStorage.setItem("napLai", JSON.stringify({ algoId: h.algoId, values: h.values })); } catch (e) { }
       location.hash = `#/algo/${h.algoId}`;
     }
   });
@@ -118,7 +104,6 @@ function tomTatDuLieu(values = {}) {
   }).join(" · ");
 }
 
-// Menu ngang trên cùng: mỗi nhóm là 1 mục, rê chuột vào thì thả xuống danh sách thuật toán
 function renderTopNav() {
   document.getElementById("topnav").innerHTML = GROUPS.map(g => `
     <div class="dropdown" data-group="${g.id}">
@@ -128,7 +113,7 @@ function renderTopNav() {
       </button>
       <div class="dropdown-menu">
         ${ALGORITHMS.filter(a => a.group === g.id)
-          .map(a => `<a href="#/algo/${a.id}">${a.name}</a>`).join("")}
+      .map(a => `<a href="#/algo/${a.id}">${a.name}</a>`).join("")}
       </div>
     </div>`).join("");
 }
@@ -144,12 +129,7 @@ function highlightNav(id) {
   });
 }
 
-/* ---------- 2. ĐIỀU HƯỚNG ----------
-   Dùng phần sau dấu # trên địa chỉ web:
-   #/                      -> trang chủ
-   #/algo/nhau             -> trang thuật toán n quân hậu
-   #/algo/nhau/ly-thuyet   -> trang thuật toán, mở sẵn tab Lý thuyết
-   #/huong-dan/mo-phong    -> trang hướng dẫn 1 tính năng            */
+// Điều hướng
 function router() {
   stopAutoPlay();
   const hash = location.hash || "#/";
@@ -161,6 +141,10 @@ function router() {
     renderAlgoPage(algo);
     highlightNav(algo.id);
     if (parts[3] === "ly-thuyet") document.querySelector('.tab[data-tab="theory"]').click();
+  } else if (parts[1] === "gioi-thieu") {
+    document.body.classList.add("home");      // trang giới thiệu: dàn rộng như trang chủ
+    renderGioiThieu();
+    highlightNav(null);
   } else if (huongDan) {
     document.body.classList.add("home");      // trang hướng dẫn: dàn rộng như trang chủ
     renderGuide(huongDan);
@@ -175,81 +159,125 @@ function router() {
   window.scrollTo(0, 0);
 }
 
-/* ---------- TRANG CHỦ ---------- */
-/* Các tính năng giới thiệu ở trang chủ. Bấm vào -> trang hướng dẫn #/huong-dan/{id}
-   steps: các bước sử dụng; meo: mẹo nhỏ; thu: bài để bấm "Thử ngay" (tab: mở sẵn tab nào) */
+// Trang chủ
+// Các tính năng ở trang chủ, bấm vào thì mở trang hướng dẫn
 const FEATURES = [
-  { id: "mo-phong", icon: "▶", title: "Mô phỏng từng bước",
+  {
+    id: "mo-phong", icon: "▶", title: "Mô phỏng từng bước",
     text: "Xem thuật toán chạy chậm từng bước, có thể tiến, lùi hoặc tự chạy.",
     steps: [
-      "Chọn một bài toán: bấm vào thẻ ở trang chủ hoặc chọn trên thanh menu phía trên.",
-      "Nhập dữ liệu ở cột bên trái (hoặc giữ nguyên dữ liệu mặc định).",
+      "Chọn một bài toán ở trang chủ hoặc trên thanh menu phía trên.",
+      "Đọc khung <b>Đề bài</b> ở giữa trang để biết bài toán đang hỏi gì. Đề bài tự đổi theo dữ liệu bạn nhập.",
       "Bấm <b>▶ Bắt đầu mô phỏng</b>. Hình vẽ ở giữa hiện bước đầu tiên.",
-      "Bấm <b>Tiếp ▶</b> để đi tới 1 bước, <b>◀ Lùi</b> để quay lại bước trước.",
-      "Bấm <b>▶ Tự chạy</b> để web tự đi hết các bước; kéo thanh <b>Tốc độ</b> để chạy nhanh hoặc chậm hơn. Bấm <b>⏸ Dừng</b> để tạm dừng.",
+      "Bấm <b>Tiếp ▶</b> / <b>◀ Lùi</b> để đi từng bước, hoặc <b>▶ Tự chạy</b> để web tự chạy. Kéo thanh <b>Tốc độ</b> để chạy nhanh hay chậm.",
       "Bấm <b>⟲</b> để xóa kết quả và làm lại từ đầu."
     ],
-    meo: "Ô \"Bước 3 / 15\" ở góc dưới cho biết bạn đang ở bước nào trên tổng số bước.",
-    thu: { algo: "hanoi" } },
-
-  { id: "ma-gia", icon: "≡", title: "Mã giả tô sáng",
+    meo: "Dùng bàn phím cho nhanh: <b>→</b> tiếp, <b>←</b> lùi, <b>Space</b> tự chạy / dừng, <b>Home</b> / <b>End</b> về bước đầu / cuối, <b>R</b> làm lại.",
+    thu: { algo: "hanoi" }
+  },
+  {
+    id: "ma-gia", icon: "≡", title: "Mã giả tô sáng",
     text: "Dòng mã giả đang thực hiện được tô sáng để dễ theo dõi.",
     steps: [
       "Mở một bài toán bất kỳ. Khung <b>Mã giả</b> nằm ở cột bên phải.",
-      "Bắt đầu mô phỏng. Dòng đang được thực hiện sẽ được <b>tô vàng</b>.",
-      "Mỗi lần bấm Tiếp hoặc Lùi, dòng tô vàng di chuyển theo đúng bước đó.",
+      "Với bài có nhiều dạng (VD Liệt kê: nhị phân, hoán vị, tổ hợp), mã giả tự đổi theo dạng bạn chọn.",
+      "Bắt đầu mô phỏng. Dòng đang thực hiện được <b>tô vàng</b>, đi Tiếp hay Lùi thì dòng tô vàng đi theo.",
       "Đọc khung <b>Giải thích từng bước</b> ngay bên dưới để biết ở bước đó thuật toán làm gì."
     ],
-    meo: "Vừa nhìn hình vẽ ở giữa vừa nhìn dòng tô vàng giúp bạn nối được \"code\" với \"hình\", đây là cách nhớ thuật toán nhanh nhất.",
-    thu: { algo: "nhau" } },
-
-  { id: "nhap-du-lieu", icon: "✎", title: "Tự nhập dữ liệu",
+    meo: "Vừa nhìn hình vẽ ở giữa vừa nhìn dòng tô vàng sẽ giúp bạn nối được \"code\" với \"hình\", dễ nhớ thuật toán hơn.",
+    thu: { algo: "nhau" }
+  },
+  {
+    id: "nhap-du-lieu", icon: "✎", title: "Tự nhập dữ liệu",
     text: "Nhập số, danh sách hoặc ma trận của riêng bạn để web giải.",
     steps: [
-      "<b>Số</b> (ví dụ số đĩa n, kích thước bàn cờ): gõ trực tiếp vào ô.",
-      "<b>Danh sách</b> (ví dụ trọng lượng đồ vật): các số cách nhau bằng dấu phẩy, ví dụ <code>3, 4, 5, 2</code>.",
-      "<b>Ma trận</b> (đồ thị, bảng chi phí): mỗi dòng là 1 hàng, các số cách nhau bằng dấu cách. Số <code>0</code> nghĩa là không có cạnh.",
-      "Nhập xong bấm <b>▶ Bắt đầu mô phỏng</b> để web giải theo dữ liệu của bạn."
+      "<b>Số</b> (số đĩa n, kích thước bàn cờ...): gõ vào ô. Web không cho nhập số âm hay chữ cái.",
+      "<b>Danh sách</b> (trọng lượng, giá trị đồ vật): các số cách nhau bằng dấu phẩy, VD <code>3, 4, 5, 2</code>.",
+      "<b>Ma trận</b> (bài đồ thị, TSP): chỉnh <b>Số đỉnh</b> bằng nút − / +, rồi điền từng ô của bảng. Ô bỏ trống tính là 0 (không có đường).",
+      "Tích <b>Đối xứng</b> nếu đường đi 2 chiều như nhau: sửa ô (i, j) thì ô (j, i) tự đổi theo. Bấm <b>Ngẫu nhiên</b> để có dữ liệu thử nhanh.",
+      "Muốn dán ma trận chép từ chỗ khác thì bấm <b>Nhập dạng chữ</b> (mỗi dòng là 1 hàng, các số cách nhau bằng dấu cách), hoặc dán thẳng vào 1 ô của bảng.",
+      "Hình <b>Xem trước đồ thị</b> dưới bảng vẽ lại ngay khi bạn sửa, nhập xong bấm <b>▶ Bắt đầu mô phỏng</b>."
     ],
     vidu: "0 4 1 0\n4 0 2 5\n1 2 0 8\n0 5 8 0",
     meo: "Nên nhập dữ liệu nhỏ (4 đến 6 đỉnh, n ≤ 8) để hình vẽ dễ nhìn và mô phỏng không quá dài.",
-    thu: { algo: "dijkstra" } },
-
-  { id: "vi-du", icon: "★", title: "Ví dụ có sẵn",
+    thu: { algo: "dijkstra" }
+  },
+  {
+    id: "vi-du", icon: "★", title: "Ví dụ có sẵn",
     text: "Mỗi thuật toán có sẵn các bài mẫu, bấm một nút là chạy.",
     steps: [
       "Mở một bài toán, nhìn mục <b>Ví dụ có sẵn</b> ở cột bên trái.",
-      "Bấm vào tên một ví dụ: dữ liệu được điền sẵn vào các ô.",
+      "Bấm vào tên một ví dụ: dữ liệu tự điền vào các ô, khung Đề bài đổi theo.",
       "Bấm <b>▶ Bắt đầu mô phỏng</b> để chạy ví dụ đó.",
       "Bấm <b>Mặc định</b> để quay về dữ liệu ban đầu."
     ],
-    meo: "Đăng nhập để mỗi bài bạn đã chạy được lưu vào cột Lịch sử bên trái, lần sau bấm vào là mở lại ngay.",
-    thu: { algo: "hanoi" } },
-
-  { id: "ly-thuyet", icon: "✦", title: "Lý thuyết ngắn gọn",
+    meo: "Mỗi thuật toán có ít nhất 5 ví dụ lấy từ bài giảng, có cả trường hợp đặc biệt như không có lời giải, không có đường đi.",
+    thu: { algo: "hanoi" }
+  },
+  {
+    id: "bai-cua-toi", icon: "▤", title: "Lịch sử và Bài của tôi",
+    text: "Đăng nhập để lưu lại những bài đã chạy và dữ liệu tự nhập.",
+    steps: [
+      "Đăng nhập (email hoặc tài khoản Google). Mỗi lần bấm <b>Bắt đầu mô phỏng</b> sẽ được lưu vào <b>Lịch sử mô phỏng</b> ở cột trái.",
+      "Bấm vào một mục trong lịch sử để mở lại đúng dữ liệu lần đó.",
+      "Muốn giữ lại một bộ dữ liệu tự nhập (VD 1 ma trận trong slide), bấm <b>Lưu bài này</b> ở mục <b>Bài của tôi</b> rồi đặt tên.",
+      "Vào <b>Tài khoản của tôi</b> để đổi tên, xóa bài đã lưu, xóa lịch sử (tích <b>Chọn hết</b> để xóa nhiều mục một lúc)."
+    ],
+    meo: "Khách chưa đăng nhập vẫn dùng được mọi thuật toán, chỉ là không lưu lại được.",
+    thu: { algo: "tsp" }
+  },
+  {
+    id: "tu-kiem-tra", icon: "?", title: "Tự kiểm tra",
+    text: "Web dừng lại hỏi bạn bước tiếp theo trước khi hiện, để tự kiểm tra mình hiểu bài chưa.",
+    steps: [
+      "Mở một bài toán, tích ô <b>Tự kiểm tra</b> cạnh thanh tốc độ.",
+      "Bắt đầu mô phỏng và đi từng bước như bình thường. Tới bước quan trọng, web hiện câu hỏi, VD \"Đỉnh nào được thăm tiếp theo?\".",
+      "Chọn đáp án (bấm chuột hoặc phím 1 đến 4). Web tô xanh đáp án đúng, tô đỏ đáp án sai và giải thích.",
+      "Bấm <b>Tiếp tục</b> (hoặc Enter) để chạy tiếp. Số câu đúng hiện ngay cạnh ô Tự kiểm tra."
+    ],
+    meo: "Nên xem mô phỏng 1 lần trước, sau đó bật Tự kiểm tra và chạy lại với ví dụ khác để ôn.",
+    thu: { algo: "bfsdfs" }
+  },
+  {
+    id: "ly-thuyet", icon: "✦", title: "Lý thuyết ngắn gọn",
     text: "Ý tưởng, mã giả và độ phức tạp của từng thuật toán.",
     steps: [
       "Mở một bài toán, bấm tab <b>Lý thuyết</b> (ngay cạnh tab Mô phỏng).",
-      "Đọc phần <b>Ý tưởng</b> để hiểu thuật toán giải bài toán theo cách nào.",
-      "Xem <b>Mã giả</b> đầy đủ và <b>Độ phức tạp</b> (thuật toán chạy nhanh hay chậm khi dữ liệu lớn).",
+      "Đọc đề bài, ý tưởng, công thức và độ phức tạp của thuật toán.",
+      "Một số bài có bảng so sánh, VD bài Người du lịch có bảng so sánh quy hoạch động với nhánh cận.",
       "Quay lại tab <b>Mô phỏng</b> để xem thuật toán chạy thật."
     ],
-    meo: "Nên đọc lý thuyết trước rồi mới mô phỏng: bạn sẽ đoán trước được bước tiếp theo và hiểu sâu hơn.",
-    thu: { algo: "bfsdfs", tab: "ly-thuyet" } },
-
-  { id: "so-sanh", icon: "⇄", title: "So sánh kỹ thuật",
-    text: "So sánh đệ quy thường với quy hoạch động, quay lui với nhánh cận.",
+    meo: "Nên đọc lý thuyết trước rồi mới mô phỏng, bạn sẽ đoán trước được bước tiếp theo.",
+    thu: { algo: "bfsdfs", tab: "ly-thuyet" }
+  },
+  {
+    id: "so-sanh", icon: "⇄", title: "So sánh kỹ thuật",
+    text: "So sánh đệ quy thường với quy hoạch động, vét cạn với nhánh cận trên cùng một dữ liệu.",
     steps: [
-      "Mở bài <b>Fibonacci</b>, ở ô <b>Cách giải</b> chọn \"Đệ quy thường\" rồi mô phỏng, ghi lại số bước.",
-      "Đổi sang \"Quy hoạch động\" và mô phỏng lại với cùng n.",
-      "So sánh số bước: quy hoạch động không tính lại các giá trị đã có nên ít bước hơn hẳn.",
-      "Với bài <b>Người du lịch (TSP)</b>: các nhánh bị <b>cắt bỏ</b> (vì chắc chắn không tốt hơn kết quả đang có) được tô xám, cho thấy nhánh cận nhanh hơn quay lui thường."
+      "Mở bài <b>Fibonacci</b>, <b>Xếp ba lô</b>, <b>Người du lịch</b> hoặc <b>BFS/DFS</b>.",
+      "Nhập dữ liệu (hoặc chọn ví dụ), rồi bấm <b>So sánh các cách giải</b> dưới nút Bắt đầu mô phỏng.",
+      "Web chạy tất cả các cách giải với cùng dữ liệu và hiện bảng kết quả, biểu đồ cột và nhận xét. VD f(8): đệ quy thường gọi hàm 41 lần, quy hoạch động chỉ 13 lần.",
+      "Ở bài Người du lịch, khi mô phỏng nhánh cận, các nhánh bị cắt hiện <b>màu đỏ có dấu ✂</b> trên cây tìm kiếm."
     ],
-    meo: "Thử với n lớn dần (5, 6, 7...) để thấy khoảng cách giữa hai cách giải tăng rất nhanh.",
-    thu: { algo: "fibonacci" } }
+    meo: "Thử tăng dần n (5, 6, 7...) rồi bấm so sánh lại để thấy khoảng cách giữa các cách giải tăng rất nhanh.",
+    thu: { algo: "fibonacci" }
+  },
+  {
+    id: "phim-tat", icon: "⌘", title: "Phím tắt",
+    text: "Điều khiển mô phỏng bằng bàn phím, tiện khi thuyết trình.",
+    steps: [
+      "<b>→</b>: đi tiếp 1 bước (chưa chạy thì tự bắt đầu mô phỏng).",
+      "<b>←</b>: lùi 1 bước.",
+      "<b>Space</b>: tự chạy / dừng.",
+      "<b>Home</b> / <b>End</b>: về bước đầu / bước cuối. <b>R</b>: làm lại từ đầu.",
+      "Khi đang Tự kiểm tra: phím <b>1</b> đến <b>4</b> để chọn đáp án, <b>Enter</b> để chạy tiếp."
+    ],
+    meo: "Phím tắt không có tác dụng khi bạn đang gõ trong ô nhập liệu, nên không lo bấm nhầm.",
+    thu: { algo: "lietke" }
+  }
 ];
 
-/* ---------- TRANG HƯỚNG DẪN ---------- */
+// Trang hướng dẫn
 function renderGuide(f) {
   const algo = ALGORITHMS.find(a => a.id === f.thu.algo);
   const linkThu = `#/algo/${algo.id}${f.thu.tab ? "/" + f.thu.tab : ""}`;
@@ -269,7 +297,7 @@ function renderGuide(f) {
         ${f.steps.map(s => `<li>${s}</li>`).join("")}
       </ol>
 
-      ${f.vidu ? `<div class="guide-example"><span>Ví dụ ma trận 4 đỉnh:</span><pre>${f.vidu}</pre></div>` : ""}
+      ${f.vidu ? `<div class="guide-example"><span>Ví dụ ma trận 4 đỉnh (dán vào ô "Nhập dạng chữ"):</span><pre>${f.vidu}</pre></div>` : ""}
 
       <div class="guide-tip"><b>Mẹo:</b> ${f.meo}</div>
 
@@ -280,10 +308,68 @@ function renderGuide(f) {
         ${FEATURES.filter(x => x.id !== f.id).map(x => `
           <a href="#/huong-dan/${x.id}"><span class="feature-icon">${x.icon}</span>${x.title}</a>`).join("")}
       </div>
-    </div>
-    <footer class="footer">
-      Đồ án cơ sở ngành · Khoa Công nghệ Thông tin · Trường Đại học Nha Trang
-    </footer>`;
+    </div>`;
+}
+
+// Trang giới thiệu đồ án
+function renderGioiThieu() {
+  const T = THONG_TIN_DO_AN;
+  const dong = (nhan, giaTri) => giaTri ? `<tr><th>${nhan}</th><td>${giaTri}</td></tr>` : "";
+  const soViDuToiThieu = 5;
+  app.innerHTML = `
+    <div class="guide gioi-thieu">
+      <a class="guide-back" href="#/">← Trang chủ</a>
+      <div class="guide-head">
+        <span class="feature-icon big">ⓘ</span>
+        <div>
+          <span class="crumb">Giới thiệu</span>
+          <h1>Về đồ án này</h1>
+          <p>${T.deTai}.</p>
+        </div>
+      </div>
+
+      <table class="gt-bang">
+        ${dong("Học phần", T.hocPhan)}
+        ${dong("Sinh viên thực hiện", T.sinhVien)}
+        ${dong("Mã số sinh viên", T.mssv)}
+        ${dong("Lớp", T.lop)}
+        ${dong("Giảng viên hướng dẫn", T.gvhd)}
+        ${dong("Đơn vị", `${T.khoa}, ${T.truong}`)}
+        ${dong("Năm thực hiện", T.nam)}
+        ${dong("Mã nguồn", T.github ? `<a class="link" href="${T.github}" target="_blank" rel="noopener">${T.github.replace("https://", "")}</a>` : "")}
+      </table>
+
+      <h2>Mục tiêu</h2>
+      <ul class="gt-ds">
+        <li>Trực quan hóa cách các thuật toán của môn Toán rời rạc hoạt động: chạy từng bước, tô sáng dòng mã giả, giải thích bằng tiếng Việt.</li>
+        <li>Giải các bài toán tiêu biểu trong bài giảng, mỗi thuật toán có ít nhất ${soViDuToiThieu} ví dụ.</li>
+        <li>Cho người dùng tự nhập dữ liệu, kể cả ma trận kề, ma trận chi phí của đồ thị.</li>
+        <li>So sánh các kỹ thuật: đệ quy thường với quy hoạch động, vét cạn với nhánh cận.</li>
+      </ul>
+
+      <h2>Các thuật toán</h2>
+      <div class="gt-nhom">
+        ${GROUPS.map(g => `
+          <div class="gt-the">
+            <h3><span>${NAV_ICONS?.[g.id] || g.icon}</span>${g.name}</h3>
+            ${ALGORITHMS.filter(a => a.group === g.id).map(a =>
+    `<a href="#/algo/${a.id}">${a.name}<small>${a.complexity}</small></a>`).join("")}
+          </div>`).join("")}
+      </div>
+
+      <h2>Chức năng theo vai trò</h2>
+      <div class="gt-vai-tro">
+        <div><b>Khách</b><p>Xem lý thuyết, chạy mô phỏng mọi thuật toán, dùng ví dụ có sẵn, tự nhập dữ liệu.</p></div>
+        <div><b>Người dùng đã đăng nhập</b><p>Tự động lưu lịch sử mô phỏng, lưu “Bài của tôi”, đổi tên, ảnh đại diện, mật khẩu.</p></div>
+        <div><b>Quản trị viên</b><p>Xem thống kê, phân quyền và khóa tài khoản, quản lý ví dụ cho từng thuật toán.</p></div>
+      </div>
+
+      <h2>Công nghệ sử dụng</h2>
+      <div class="gt-cong-nghe">
+        <span>HTML, CSS, JavaScript</span><span>SVG (vẽ hình mô phỏng)</span>
+        <span>Firebase Authentication</span><span>Cloud Firestore</span><span>Git, GitHub</span>
+      </div>
+    </div>`;
 }
 
 let homeGroup = "quaylui";   // nhóm đang chọn ở trang chủ
@@ -307,13 +393,12 @@ function renderHome() {
       <div class="topic-chips" id="topicChips"></div>
     </section>
 
-    <!-- THẺ TỪNG THUẬT TOÁN: hình minh họa + tên + mô tả, bấm vào là mở trang mô phỏng -->
     <section class="algo-section">
       <h2>Học thuật toán đơn giản hơn</h2>
       <div class="algo-grid">
         ${ALGORITHMS.map(a => {
-          const hinh = MINH_HOA[a.id] || { mau: "#34403a", svg: "" };
-          return `
+    const hinh = MINH_HOA[a.id] || { mau: "#34403a", svg: "" };
+    return `
           <a class="algo-card" href="#/algo/${a.id}">
             <div class="algo-art" style="background:${hinh.mau}">
               <svg viewBox="0 0 200 200" aria-hidden="true">${hinh.svg}</svg>
@@ -321,7 +406,7 @@ function renderHome() {
             <h3>${a.name}</h3>
             <p>${a.short}</p>
           </a>`;
-        }).join("")}
+  }).join("")}
       </div>
     </section>
 
@@ -333,11 +418,7 @@ function renderHome() {
           <div><strong>${f.title}</strong><p>${f.text}</p>
             <span class="feature-more">Xem hướng dẫn →</span></div>
         </a>`).join("")}
-    </section>
-
-    <footer class="footer">
-      Đồ án cơ sở ngành · Khoa Công nghệ Thông tin · Trường Đại học Nha Trang
-    </footer>`;
+    </section>`;
 
   // Bấm vào nhóm -> đổi danh sách bài toán bên dưới
   document.querySelectorAll(".group-tab").forEach(tab => {
@@ -345,7 +426,6 @@ function renderHome() {
   });
   renderTopicChips();
 
-  // Ô tìm kiếm: gõ tới đâu gợi ý tới đó, Enter thì mở bài khớp nhất
   const input = document.getElementById("searchInput");
   input.oninput = () => renderSuggest(input.value);
   document.getElementById("searchForm").onsubmit = e => {
@@ -364,7 +444,6 @@ function renderTopicChips() {
     .map(a => `<a class="topic-chip" href="#/algo/${a.id}">${a.name}</a>`).join("");
 }
 
-// Bỏ dấu tiếng Việt để tìm "thap ha noi" vẫn ra "Tháp Hà Nội"
 function boDau(s) {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 }
@@ -388,7 +467,7 @@ function renderSuggest(text, showEmpty = false) {
   }
 }
 
-/* ---------- 3. TRANG THUẬT TOÁN ---------- */
+// Trang thuật toán
 let currentAlgo = null;
 
 function renderAlgoPage(algo) {
@@ -422,7 +501,11 @@ function renderAlgoPage(algo) {
           <!-- BÀI CỦA TÔI: dữ liệu người dùng tự lưu (cần đăng nhập) -->
           <div class="bai-head">
             <h4>Bài của tôi</h4>
+<<<<<<< HEAD
             <button class="link-nho" id="btnLuuBai" type="button" hidden>💾 Lưu bài này</button>
+=======
+            <button class="link-nho" id="btnLuuBai" type="button" hidden>Lưu bài này</button>
+>>>>>>> dev
           </div>
           <form class="luu-bai" id="formLuuBai" hidden>
             <input name="ten" maxlength="60" placeholder="Đặt tên cho bài, VD: Bài 3 trong slide" aria-label="Tên bài">
@@ -434,6 +517,7 @@ function renderAlgoPage(algo) {
           <div class="alert" id="tbLuuBai" hidden></div>
           <div class="examples" id="baiCuaToi"><small class="hint">Đang tải...</small></div>
           <button class="btn primary full" id="btnRun">▶ Bắt đầu mô phỏng</button>
+          <button class="btn full nut-so-sanh" id="btnSoSanh" hidden>So sánh các cách giải</button>
         </aside>
 
         <!-- Cột giữa: khu vực vẽ + nút điều khiển -->
@@ -441,16 +525,23 @@ function renderAlgoPage(algo) {
           <div class="viz" id="viz">
             <p class="viz-empty">Khu vực mô phỏng<br><small>Nhập dữ liệu rồi bấm "Bắt đầu mô phỏng"</small></p>
           </div>
+          <!-- Câu hỏi của chế độ Tự kiểm tra (js/tu-kiem-tra.js) -->
+          <div class="hop-hoi" id="hopHoi" hidden></div>
           <div class="controls">
-            <button class="btn" id="btnReset" title="Đặt lại">⟲</button>
-            <button class="btn" id="btnPrev"  title="Lùi 1 bước">◀ Lùi</button>
-            <button class="btn primary" id="btnPlay" title="Tự chạy">▶ Tự chạy</button>
-            <button class="btn" id="btnNext"  title="Tiếp 1 bước">Tiếp ▶</button>
+            <button class="btn" id="btnReset" title="Đặt lại (phím R)">⟲</button>
+            <button class="btn" id="btnPrev"  title="Lùi 1 bước (phím ←)">◀ Lùi</button>
+            <button class="btn primary" id="btnPlay" title="Tự chạy / Dừng (phím Space)">▶ Tự chạy</button>
+            <button class="btn" id="btnNext"  title="Tiếp 1 bước (phím →)">Tiếp ▶</button>
             <label class="speed">Tốc độ
               <input type="range" id="speed" min="1" max="5" value="3">
             </label>
+            <label class="tu-kiem-tra" title="Web sẽ dừng lại hỏi bạn bước tiếp theo trước khi hiện">
+              <input type="checkbox" id="chkKiemTra"> Tự kiểm tra</label>
+            <span class="pill diem-kt" id="diemKT" hidden></span>
             <span class="step-count" id="stepCount">Bước 0 / 0</span>
           </div>
+          <p class="phim-tat">Phím tắt: <kbd>←</kbd> <kbd>→</kbd> lùi / tiếp · <kbd>Space</kbd> tự chạy / dừng ·
+            <kbd>Home</kbd> <kbd>End</kbd> bước đầu / cuối · <kbd>R</kbd> đặt lại</p>
         </section>
 
         <!-- Cột phải: mã giả + nhật ký -->
@@ -484,7 +575,7 @@ function renderAlgoPage(algo) {
   taiBaiCuaToi(algo);
 }
 
-/* ---------- Ví dụ có sẵn (admin nhập trong trang Quản trị -> Ví dụ bài toán) ---------- */
+// Ví dụ có sẵn
 async function taiViDu(algo) {
   let ds = [];
   try {
@@ -517,11 +608,18 @@ function dienDuLieu(values = {}) {
     const el = document.querySelector(`#inputForm [name="${key}"]`);
     if (el && val != null) el.value = val;
   }
+<<<<<<< HEAD
   capNhatOHien();
   veMaGia();
+=======
+  dongBoOMaTran();        // ô ma trận dạng bảng vẽ lại theo dữ liệu mới
+  baoLoiNhap(null);       // dữ liệu mới thì bỏ thông báo lỗi cũ
+  capNhatOHien();
+  veMaGia();
+  veDeBai();              // đề bài đổi theo dữ liệu mới
+>>>>>>> dev
 }
 
-// Bấm "Mô phỏng lại" ở trang Tài khoản -> dữ liệu được gửi qua sessionStorage
 function napLaiTuLichSu(algo) {
   try {
     const luu = JSON.parse(sessionStorage.getItem("napLai") || "null");
@@ -529,9 +627,143 @@ function napLaiTuLichSu(algo) {
       sessionStorage.removeItem("napLai");
       dienDuLieu(luu.values);
       addLog(luu.ten ? `Đã mở bài "${escapeHtml(luu.ten)}". Bấm "Bắt đầu mô phỏng" để chạy.`
+<<<<<<< HEAD
                      : "Đã nạp lại dữ liệu từ lịch sử.");
+=======
+        : "Đã nạp lại dữ liệu từ lịch sử.");
+>>>>>>> dev
     }
-  } catch (e) {}
+  } catch (e) { }
+}
+
+// Bài của tôi
+let baiCuaToi = [];                 // danh sách bài đã lưu của thuật toán đang mở
+
+async function taiBaiCuaToi(algo) {
+  const khung = document.getElementById("baiCuaToi");
+  const nutLuu = document.getElementById("btnLuuBai");
+  if (!khung || currentAlgo !== algo) return;
+
+  let App;
+  try { App = await Promise.race([sanSang, new Promise((_, loi) => setTimeout(loi, 5000))]); }
+  catch (e) { khung.innerHTML = `<small class="hint">Không kết nối được máy chủ nên chưa dùng được chức năng này.</small>`; return; }
+
+  const trangThai = App.trangThai();
+  if (trangThai === "dang-tai") return;                 // chờ biết đăng nhập hay chưa (theoDoi sẽ gọi lại)
+  if (trangThai === "khach") {
+    nutLuu.hidden = true;
+    document.getElementById("formLuuBai").hidden = true;
+    khung.innerHTML = `<small class="hint"><a class="link" href="dang-nhap.html">Đăng nhập</a> để lưu dữ liệu bạn tự nhập
+      (VD một ma trận, một bài trong slide) và mở lại bất cứ lúc nào.</small>`;
+    return;
+  }
+
+  nutLuu.hidden = false;
+  try { baiCuaToi = await App.layBaiLuu(algo.id); }
+  catch (e) { console.error(e); khung.innerHTML = `<small class="hint">Không tải được bài đã lưu.</small>`; return; }
+  if (currentAlgo !== algo) return;
+
+  if (!baiCuaToi.length) {
+    khung.innerHTML = `<small class="hint">Chưa có bài nào. Nhập dữ liệu rồi bấm "Lưu bài này".</small>`;
+    return;
+  }
+  khung.innerHTML = baiCuaToi.map((b, i) => `
+    <span class="chip chip-bai">
+      <button type="button" data-bai="${i}" title="${escapeHtml(tomTatDuLieu(giaTriDangDung(algo, b.values)))}">${escapeHtml(b.ten)}</button>
+      <button type="button" class="chip-xoa" data-xoa-bai="${i}" title="Xóa bài này" aria-label="Xóa bài ${escapeHtml(b.ten)}">×</button>
+    </span>`).join("");
+
+  khung.querySelectorAll("[data-bai]").forEach(nut => nut.onclick = () => {
+    const b = baiCuaToi[nut.dataset.bai];
+    dienDuLieu(b.values);
+    addLog(`Đã mở bài "${escapeHtml(b.ten)}". Bấm "Bắt đầu mô phỏng" để chạy.`);
+  });
+  khung.querySelectorAll("[data-xoa-bai]").forEach(nut => nut.onclick = async () => {
+    const b = baiCuaToi[nut.dataset.xoaBai];
+    if (!confirm(`Xóa bài "${b.ten}"?`)) return;
+    try { await App.xoaBai(b.id); taiBaiCuaToi(algo); }
+    catch (e) { tbLuuBai("Không xóa được, hãy thử lại.", "loi"); }
+  });
+}
+
+// Gắn sự kiện cho nút "Lưu bài này" và ô đặt tên
+function ganLuuBai() {
+  const form = document.getElementById("formLuuBai");
+  const oTen = form.elements.ten;
+
+  document.getElementById("btnLuuBai").onclick = () => {
+    tbLuuBai("");
+    const loi = kiemTraDuLieu(currentAlgo);
+    baoLoiNhap(loi);
+    if (loi) return;
+    try { SOLVERS[currentAlgo.id]?.(readInputs()); }
+    catch (err) { baoLoiNhap({ key: err.key, loi: err.message }); return; }
+
+    // Đã lưu dữ liệu y hệt rồi thì báo, không lưu trùng
+    const giaTri = giaTriForm();
+    const khoa = JSON.stringify(giaTriDangDung(currentAlgo, giaTri));
+    const trung = baiCuaToi.find(b => JSON.stringify(giaTriDangDung(currentAlgo, b.values)) === khoa);
+    if (trung) return tbLuuBai(`Dữ liệu này đã được lưu với tên "${trung.ten}".`, "loi");
+
+    form.hidden = false;
+    oTen.value = goiYTenBai(giaTri).slice(0, 60);
+    oTen.focus();
+    oTen.select();
+  };
+
+  document.getElementById("huyLuuBai").onclick = () => { form.hidden = true; };
+  oTen.onkeydown = ev => { if (ev.key === "Escape") form.hidden = true; };
+
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const ten = oTen.value.trim();
+    if (!ten) { oTen.focus(); return tbLuuBai("Hãy đặt tên cho bài.", "loi"); }
+    if (baiCuaToi.some(b => b.ten.toLowerCase() === ten.toLowerCase()))
+      return tbLuuBai(`Đã có bài tên "${ten}", hãy chọn tên khác.`, "loi");
+
+    const algo = currentAlgo;
+    const nut = form.querySelector(".primary");
+    nut.disabled = true;
+    try {
+      const App = await sanSang;
+      await App.luuBai(algo, ten, giaTriForm());
+      form.hidden = true;
+      tbLuuBai(`Đã lưu "${ten}". Lần sau bấm vào tên bài để điền lại dữ liệu.`, "ok");
+      taiBaiCuaToi(algo);
+    } catch (e) {
+      console.error(e);
+      tbLuuBai(e.code === "permission-denied"
+        ? "Máy chủ chưa cho phép lưu. Hãy cập nhật luật bảo mật Firestore (file firestore.rules)."
+        : "Không lưu được, hãy thử lại.", "loi");
+    } finally { nut.disabled = false; }
+  };
+}
+
+function tbLuuBai(chu, kieu = "ok") {
+  const k = document.getElementById("tbLuuBai");
+  k.textContent = chu;
+  k.className = "alert " + kieu;
+  k.hidden = !chu;
+}
+
+function giaTriForm() {
+  return Object.fromEntries(currentAlgo.inputs.map(inp =>
+    [inp.key, document.querySelector(`#inputForm [name="${inp.key}"]`).value]));
+}
+
+function giaTriDangDung(algo, values = {}) {
+  const kq = {};
+  for (const inp of algo.inputs) {
+    if (inp.hienKhi && values[inp.hienKhi.key] !== inp.hienKhi.giaTri) continue;
+    if (values[inp.key] != null) kq[inp.key] = values[inp.key];
+  }
+  return kq;
+}
+
+// Tên gợi ý khi lưu, VD "Hoán vị của n phần tử · n = 4"
+function goiYTenBai(values) {
+  const { cheDo, ...conLai } = giaTriDangDung(currentAlgo, values);   // bỏ ô "Hiển thị" cho tên gọn
+  return tomTatDuLieu(conLai) || currentAlgo.name;
 }
 
 /* ---------- BÀI CỦA TÔI ----------
@@ -671,6 +903,7 @@ function goiYTenBai(values) {
 
 // Tạo 1 ô nhập liệu theo kiểu
 function renderInput(inp) {
+  if (inp.type === "matrix") return oMaTranHTML(inp);      // ô ma trận dạng bảng: js/o-ma-tran.js
   let field;
   if (inp.type === "select") {
     field = `<select name="${inp.key}">${inp.options.map(o => `<option>${o}</option>`).join("")}</select>`;
@@ -686,9 +919,12 @@ function renderInput(inp) {
   return `<label class="field" data-key="${inp.key}"><span>${inp.label}</span>${field}${goiY}</label>`;
 }
 
+<<<<<<< HEAD
 /* Mã giả theo lựa chọn: nếu thuật toán có maGiaTheo (VD bài Liệt kê có 3 dạng),
    hiện mã giả cụ thể của dạng đang chọn; không có thì dùng mã giả chung algo.pseudo.
    Các dạng giữ cùng số dòng nên con số "line" của từng bước vẫn tô đúng dòng.      */
+=======
+>>>>>>> dev
 function veMaGia() {
   const khung = document.getElementById("pseudo");
   if (!khung) return;
@@ -705,7 +941,10 @@ function veMaGia() {
   if (dongDangTo != null) highlightLine(Number(dongDangTo));   // giữ dòng đang tô vàng
 }
 
+<<<<<<< HEAD
 // Ẩn/hiện các ô chỉ dùng cho một lựa chọn (khai báo bằng hienKhi trong data.js)
+=======
+>>>>>>> dev
 function capNhatOHien() {
   for (const inp of currentAlgo.inputs) {
     if (!inp.hienKhi) continue;
@@ -728,46 +967,60 @@ function bindAlgoEvents() {
   });
 
   document.getElementById("btnRun").onclick = startSimulation;
+<<<<<<< HEAD
   // Sửa dữ liệu: ẩn thông báo lỗi và xóa mô phỏng cũ (vì không còn đúng với dữ liệu mới)
+=======
+>>>>>>> dev
   document.getElementById("inputForm").oninput = () => {
     baoLoiNhap(null);
     tbLuuBai("");
     capNhatOHien();
     veMaGia();
     if (sim.steps.length) resetSimulation();
+<<<<<<< HEAD
   };
   capNhatOHien();
   veMaGia();
+=======
+    veDeBai();                                   // đề bài tự đổi theo dữ liệu đang nhập
+  };
+  ganOMaTran(currentAlgo);
+  ganSoSanh();
+  ktGan();
+  capNhatOHien();
+  veMaGia();
+  veDeBai();
+>>>>>>> dev
   document.getElementById("btnNext").onclick = () => goToStep(sim.index + 1);
   document.getElementById("btnPrev").onclick = () => goToStep(sim.index - 1);
   document.getElementById("btnReset").onclick = resetSimulation;
   document.getElementById("btnPlay").onclick = toggleAutoPlay;
 }
 
-// Đọc dữ liệu người dùng nhập vào form -> object { n: 4, ... }
 function readInputs() {
   const data = {};
   for (const inp of currentAlgo.inputs) {
     const el = document.querySelector(`[name="${inp.key}"]`);
     if (inp.type === "number") data[inp.key] = Number(el.value);
     else if (inp.type === "matrix")
-      data[inp.key] = el.value.trim().split("\n").map(row => row.trim().split(/\s+/).map(Number));
+      data[inp.key] = el.value.split("\n").filter(row => row.trim())      // bỏ dòng trống
+        .map(row => row.trim().split(/\s+/).map(Number));
     else data[inp.key] = el.value;
   }
   return data;
 }
 
-/* ---------- 4. BỘ ĐIỀU KHIỂN MÔ PHỎNG ----------
-   Ý tưởng: thuật toán chạy 1 lần, ghi lại TẤT CẢ các bước vào mảng steps.
-   Mỗi bước có dạng: { line: số dòng mã giả, msg: lời giải thích, state: dữ liệu để vẽ }
-   Nút Tiếp/Lùi chỉ việc chuyển qua lại giữa các bước đã ghi -> lùi rất dễ.          */
+// Bộ điều khiển mô phỏng
 
 const sim = { steps: [], index: -1, timer: null };
 
+<<<<<<< HEAD
 /* SOLVERS (hàm giải) và VE (hàm vẽ) được khai báo trong data.js,
    mỗi thuật toán tự đăng ký trong file riêng ở js/thuat-toan/ (VD: hanoi.js). */
 
 // Bản mô phỏng tạm khi chưa có hàm giải: đi qua lần lượt từng dòng mã giả
+=======
+>>>>>>> dev
 function demoSteps(algo) {
   return algo.pseudo.map((line, i) => ({
     line: i,
@@ -776,11 +1029,21 @@ function demoSteps(algo) {
   }));
 }
 
+<<<<<<< HEAD
 /* Kiểm tra dữ liệu nhập. Sai -> trả về { key, loi }, đúng -> null.
    Ô số chỉ cần là số nguyên dương (không âm, không có chữ).
    Các ràng buộc riêng (VD m ≤ n, dữ liệu quá lớn) do hàm giải tự báo bằng loiDuLieu(). */
 function kiemTraDuLieu(algo) {
   for (const inp of algo.inputs) {
+=======
+function kiemTraDuLieu(algo) {
+  for (const inp of algo.inputs) {
+    if (inp.type === "matrix") {                                 // ma trận: không chữ, không số âm, phải vuông
+      const kq = docChuMaTran(document.querySelector(`#inputForm [name="${inp.key}"]`).value);
+      if (kq.loi) return { key: inp.key, loi: kq.loi };
+      continue;
+    }
+>>>>>>> dev
     if (inp.type !== "number" || oDangAn(inp.key)) continue;     // ô đang ẩn thì không cần kiểm tra
     const chu = document.querySelector(`#inputForm [name="${inp.key}"]`).value.trim();
     const so = Number(chu);
@@ -818,9 +1081,10 @@ function startSimulation() {
   }
   sim.index = -1;
   document.getElementById("log").innerHTML = "";
+  if (KT.bat) ktTaoCauHoi(); else ktXoa();      // chế độ Tự kiểm tra: chuẩn bị câu hỏi
+  sim.deBaiGon = dongDeBai();                    // đề bài 1 dòng, hiện phía trên hình vẽ
   goToStep(0);
 
-  // Đã đăng nhập thì lưu lần mô phỏng này vào lịch sử (khách thì bỏ qua)
   const algo = currentAlgo;
   const raw = giaTriForm();
   sanSang.then(App => App.luuLichSu(algo, raw))
@@ -833,22 +1097,25 @@ function resetSimulation() {
   stopAutoPlay();
   sim.steps = [];
   sim.index = -1;
+  ktXoa();
   const log = document.getElementById("log");
   if (log) log.innerHTML = "";
   highlightLine(-1);
   updateStepCount();
+  veDeBai();                        // chưa mô phỏng thì khu vực mô phỏng hiện đề bài
 }
 
 // Nhảy tới bước thứ i và vẽ lại
 function goToStep(i) {
   if (i < 0 || i >= sim.steps.length) { stopAutoPlay(); return; }
+  if (ktChan(i)) return;            // chế độ Tự kiểm tra: dừng lại hỏi trước khi hiện bước i
+  ktAnHop();
   sim.index = i;
   const step = sim.steps[i];
 
   highlightLine(step.line);
   drawState(step);
 
-  // Nhật ký: hiện các bước từ 0 đến i (lùi thì nhật ký cũng lùi theo)
   document.getElementById("log").innerHTML =
     sim.steps.slice(0, i + 1).map(s => `<li>${s.msg}</li>`).join("");
   const log = document.getElementById("log");
@@ -857,11 +1124,14 @@ function goToStep(i) {
   updateStepCount();
 }
 
-// Vẽ trạng thái hiện tại lên khu vực mô phỏng (mỗi thuật toán sẽ có cách vẽ riêng)
 function drawState(step) {
   const ve = VE[currentAlgo.id];
   if (ve && step.state) {                     // thuật toán đã có hình vẽ riêng
+<<<<<<< HEAD
     document.getElementById("viz").innerHTML = `<div class="viz-content">${ve(step)}</div>`;
+=======
+    document.getElementById("viz").innerHTML = `${sim.deBaiGon || ""}<div class="viz-content">${ve(step)}</div>`;
+>>>>>>> dev
     return;
   }
   document.getElementById("viz").innerHTML = `
@@ -883,7 +1153,6 @@ function updateStepCount() {
   if (el) el.textContent = `Bước ${sim.index + 1} / ${sim.steps.length}`;
 }
 
-// Tự chạy: cứ sau một khoảng thời gian thì bấm "Tiếp" một lần
 function toggleAutoPlay() {
   if (sim.timer) { stopAutoPlay(); return; }
   if (sim.steps.length === 0 && !startSimulation()) return;
@@ -912,11 +1181,39 @@ function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-/* ---------- KHỞI ĐỘNG ---------- */
+// Phím tắt khi mô phỏng
+function xuLyPhimTat(ev) {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;              // để yên Cmd+R, Ctrl+C...
+  const tabMoPhong = document.getElementById("tab-sim");
+  if (!tabMoPhong || tabMoPhong.classList.contains("hidden")) return;
+  if (document.querySelector(".modal-nen")) return;
+  const dangGo = ev.target.closest?.("input, textarea, select, [contenteditable]");
+  if (dangGo) return;
+
+  const phim = ev.key === " " ? "Space" : ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+  const lenh = {
+    ArrowRight: () => { stopAutoPlay(); sim.steps.length ? goToStep(sim.index + 1) : startSimulation(); },
+    ArrowLeft: () => { stopAutoPlay(); goToStep(sim.index - 1); },
+    Space: () => toggleAutoPlay(),
+    Home: () => { stopAutoPlay(); if (sim.steps.length) goToStep(0); },
+    End: () => { stopAutoPlay(); if (sim.steps.length) goToStep(sim.steps.length - 1); },
+    r: () => resetSimulation()
+  }[phim];
+  if (!lenh) return;
+  ev.preventDefault();                       // Space không cuộn trang, mũi tên không cuộn ngang
+  if (document.activeElement?.tagName === "BUTTON") document.activeElement.blur();
+  lenh();
+}
+
+// Khởi động
+document.addEventListener("keydown", xuLyPhimTat);
 document.getElementById("menuBtn").onclick = () => document.body.classList.toggle("menu-open");
 window.addEventListener("hashchange", router);
 renderTopNav();
 renderSidebar();
 router();
+<<<<<<< HEAD
 // Đăng nhập / đăng xuất khi đang mở trang thuật toán -> vẽ lại phần "Bài của tôi"
+=======
+>>>>>>> dev
 sanSang.then(App => App.theoDoi(() => { if (currentAlgo && document.getElementById("baiCuaToi")) taiBaiCuaToi(currentAlgo); }));

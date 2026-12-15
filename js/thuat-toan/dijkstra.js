@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* =========================================================
    dijkstra.js — ĐƯỜNG ĐI NGẮN NHẤT DIJKSTRA
    Ma trận trọng số: ô (u, v) > 0 là độ dài cạnh u -> v, 0 = không có cạnh.
@@ -16,6 +17,8 @@
      9 truy vết từ t về s qua truoc[]
    ========================================================= */
 
+=======
+>>>>>>> dev
 SOLVERS.dijkstra = function (input) {
   const mt = docMaTran(input.matrix);
   const n = mt.length;
@@ -83,7 +86,11 @@ SOLVERS.dijkstra = function (input) {
   return steps;
 };
 
+<<<<<<< HEAD
 /* ---------- HÀM VẼ ---------- */
+=======
+// Hàm vẽ
+>>>>>>> dev
 VE.dijkstra = function (step) {
   const s = step.state;
   const trenDuong = new Set();
@@ -121,7 +128,11 @@ VE.dijkstra = function (step) {
     </div>`;
 };
 
+<<<<<<< HEAD
 /* ---------- LÝ THUYẾT ---------- */
+=======
+// Lý thuyết
+>>>>>>> dev
 ALGORITHMS.find(a => a.id === "dijkstra").lyThuyet = `
   <p><b>Bài toán:</b> cho đồ thị có trọng số <b>không âm</b> (ma trận trọng số, 0 = không có cạnh), tìm đường đi ngắn nhất
      từ đỉnh s đến các đỉnh còn lại (trong web: đến đỉnh t).</p>

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* =========================================================
    bfsdfs.js — DUYỆT ĐỒ THỊ THEO CHIỀU RỘNG (BFS) VÀ CHIỀU SÂU (DFS)
    Đồ thị cho bằng ma trận kề: ô (u, v) khác 0 nghĩa là có cạnh u -> v.
@@ -14,6 +15,8 @@
      6         đánh dấu v; thêm v vào Q
    ========================================================= */
 
+=======
+>>>>>>> dev
 const DUYET_BFS = "BFS (chiều rộng)";
 
 SOLVERS.bfsdfs = function (input) {
@@ -94,7 +97,11 @@ SOLVERS.bfsdfs = function (input) {
   return steps;
 };
 
+<<<<<<< HEAD
 /* ---------- HÀM VẼ ---------- */
+=======
+// Hàm vẽ
+>>>>>>> dev
 VE.bfsdfs = function (step) {
   const s = step.state;
   const bfs = s.loai === "bfs";
@@ -128,7 +135,11 @@ VE.bfsdfs = function (step) {
     </div>`;
 };
 
+<<<<<<< HEAD
 /* ---------- LÝ THUYẾT ---------- */
+=======
+// Lý thuyết
+>>>>>>> dev
 ALGORITHMS.find(a => a.id === "bfsdfs").lyThuyet = `
   <p><b>Đồ thị</b> G = (V, E) gồm tập đỉnh V và tập cạnh E. Trong máy tính, đồ thị n đỉnh thường được lưu bằng
      <b>ma trận kề</b> A cỡ n × n: A[u][v] ≠ 0 nếu có cạnh từ u đến v. Đồ thị vô hướng có ma trận đối xứng.</p>

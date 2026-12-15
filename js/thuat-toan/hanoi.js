@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* =========================================================
    hanoi.js — THÁP HÀ NỘI
    1. SOLVERS.hanoi : chạy thuật toán đệ quy, ghi lại từng bước
@@ -18,6 +19,11 @@ const TEN_COC = ["A", "B", "C"];
 /* ---------- 1. HÀM GIẢI ----------
    Cọc được lưu bằng mảng, phần tử cuối là đĩa trên cùng.
    VD 3 đĩa: coc = [[3, 2, 1], [], []]  (đĩa 1 nhỏ nhất, nằm trên cùng cọc A)        */
+=======
+const TEN_COC = ["A", "B", "C"];
+
+// Hàm giải
+>>>>>>> dev
 SOLVERS.hanoi = function (input) {
   const n = input.n;                  // đã kiểm tra là số nguyên dương trước khi gọi hàm
   if (2 ** n > GIOI_HAN_BUOC) kiemTraSoBuoc({ length: GIOI_HAN_BUOC });   // báo trước, khỏi chạy
@@ -53,7 +59,10 @@ SOLVERS.hanoi = function (input) {
             { tu, den, dia });
   }
 
+<<<<<<< HEAD
   // Thuật toán đệ quy: chuyển k đĩa từ cọc a sang cọc c, dùng cọc b làm trung gian
+=======
+>>>>>>> dev
   function hanoi(k, a, b, c) {
     const A = TEN_COC[a], B = TEN_COC[b], C = TEN_COC[c];
     nganXep.push(`hanoi(${k}, ${A}, ${B}, ${C})`);
@@ -79,7 +88,11 @@ SOLVERS.hanoi = function (input) {
   return steps;
 };
 
+<<<<<<< HEAD
 /* ---------- 2. HÀM VẼ ---------- */
+=======
+// Hàm vẽ
+>>>>>>> dev
 const MAU_DIA = ["#e8a33d", "#d9694f", "#b35c8a", "#6f6bb8", "#4f8fc0", "#4fa38a", "#8aa04f"];
 
 VE.hanoi = function (step) {
@@ -138,7 +151,11 @@ VE.hanoi = function (step) {
     </div>`;
 };
 
+<<<<<<< HEAD
 /* ---------- 3. LÝ THUYẾT ---------- */
+=======
+// Lý thuyết
+>>>>>>> dev
 ALGORITHMS.find(a => a.id === "hanoi").lyThuyet = `
   <p><b>Bài toán:</b> có 3 cọc A, B, C. Cọc A có n đĩa, đĩa to ở dưới, đĩa nhỏ ở trên.
      Hãy chuyển hết sang cọc C với 2 luật: mỗi lần chỉ chuyển 1 đĩa (đĩa trên cùng)

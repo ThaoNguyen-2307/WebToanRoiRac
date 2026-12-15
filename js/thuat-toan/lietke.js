@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* =========================================================
    lietke.js — LIỆT KÊ BẰNG THUẬT TOÁN QUAY LUI
    3 bài toán dùng chung 1 khuôn quay lui, chỉ khác "tập đề cử" và "điều kiện chấp nhận":
@@ -15,6 +16,8 @@
      6        bỏ ghi nhận j  // quay lui
    ========================================================= */
 
+=======
+>>>>>>> dev
 SOLVERS.lietke = function (input) {
   const loai = input.type || "Dãy nhị phân n bit";
   const laNhiPhan = loai.startsWith("Dãy nhị phân");
@@ -22,12 +25,18 @@ SOLVERS.lietke = function (input) {
   const laToHop = loai.startsWith("Tổ hợp");
   const chiKetQua = input.cheDo === "Chỉ các cấu hình tìm được";
 
+<<<<<<< HEAD
   // n, m đã được kiểm tra là số nguyên dương trước khi gọi hàm này
+=======
+>>>>>>> dev
   const n = input.n;
   if (laToHop && input.m > n) loiDuLieu("m", `Tổ hợp chập m của n cần m ≤ n (bạn nhập m = ${input.m}, n = ${n}).`);
   const m = laToHop ? input.m : n;   // độ dài cấu hình
 
+<<<<<<< HEAD
   // Ước lượng số cấu hình trước khi chạy: quá lớn thì báo ngay, khỏi làm treo máy
+=======
+>>>>>>> dev
   let uocLuong = 1;
   for (let k = 1; k <= m && uocLuong <= GIOI_HAN_BUOC; k++)
     uocLuong = laNhiPhan ? uocLuong * 2 : laHoanVi ? uocLuong * k : uocLuong * (n - m + k) / k;
@@ -94,7 +103,10 @@ SOLVERS.lietke = function (input) {
   return steps;
 };
 
+<<<<<<< HEAD
 /* ---------- HÀM VẼ: cây tìm kiếm + các ô x[i] + danh sách kết quả ---------- */
+=======
+>>>>>>> dev
 const SO_LA_TOI_DA = 32;   // cây có quá nhiều lá thì không vẽ (sẽ rối)
 
 // Tính vị trí các nút của cây (chỉ tính 1 lần, lưu lại)
@@ -166,7 +178,11 @@ VE.lietke = function (step) {
     <div class="kq-list">${kq.length > 60 ? `<span class="viz-note">… và ${kq.length - 60} cấu hình trước đó</span>` : ""}${kqHTML}</div>`;
 };
 
+<<<<<<< HEAD
 /* ---------- LÝ THUYẾT ---------- */
+=======
+// Lý thuyết
+>>>>>>> dev
 ALGORITHMS.find(a => a.id === "lietke").lyThuyet = `
   <p><b>Thuật toán quay lui</b> xây dựng từng cấu hình (x₁, x₂, ..., xₙ) theo từng thành phần.
      Với mỗi vị trí i, lần lượt thử mọi giá trị j trong <b>tập đề cử</b>:</p>

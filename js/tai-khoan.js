@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* =========================================================
    tai-khoan.js — TRANG "TÀI KHOẢN CỦA TÔI" (người đã đăng nhập)
    - Xem hồ sơ, đổi tên hiển thị
@@ -5,6 +6,8 @@
    - Bài của tôi (bài đã lưu có đặt tên): mở, đổi tên, xóa
    - Lịch sử các bài đã mô phỏng: mô phỏng lại, xóa
    ========================================================= */
+=======
+>>>>>>> dev
 import { auth, db, yeuCauDangNhap, veThanhNguoiDung, e, anhDaiDien, ngayGio,
          tenCachDangNhap, loiTiengViet, thongBao } from "./firebase.js";
 import { updateProfile, EmailAuthProvider, reauthenticateWithCredential, updatePassword }
@@ -96,7 +99,11 @@ function veTrang(user, hoSo) {
       <div id="lichSu"><p class="muted">Đang tải...</p></div>
     </section>`;
 
+<<<<<<< HEAD
   /* Đổi ảnh đại diện: lưu vào trường "anh" của users/{uid} */
+=======
+  // Đổi ảnh đại diện: lưu vào trường "anh" của users/{uid}
+>>>>>>> dev
   document.getElementById("nutDoiAnh").onclick = async () => {
     const anhMoi = await moDoiAnh(hoSo.anh || user.photoURL || "", hoSo.ten);
     if (anhMoi === null) return;                         // bấm Hủy
@@ -109,7 +116,11 @@ function veTrang(user, hoSo) {
     } catch (err) { thongBao("tbAnh", loiTiengViet(err)); }
   };
 
+<<<<<<< HEAD
   /* Đổi tên */
+=======
+  // Đổi tên
+>>>>>>> dev
   document.getElementById("formTen").onsubmit = async ev => {
     ev.preventDefault();
     const ten = ev.target.elements.ten.value.trim();
@@ -123,7 +134,10 @@ function veTrang(user, hoSo) {
     } catch (err) { thongBao("tbTen", loiTiengViet(err)); }
   };
 
+<<<<<<< HEAD
   /* Đổi mật khẩu: phải nhập lại mật khẩu cũ để xác nhận (Firebase yêu cầu) */
+=======
+>>>>>>> dev
   themNutMat(trang);     // nút con mắt cho các ô mật khẩu
   const formMK = document.getElementById("formMatKhau");
   if (formMK) formMK.onsubmit = async ev => {
@@ -141,14 +155,22 @@ function veTrang(user, hoSo) {
   };
 }
 
+<<<<<<< HEAD
 /* ---------- Bài của tôi (users/{uid}/baiLuu) ---------- */
+=======
+// Bài của tôi
+>>>>>>> dev
 async function taiBaiLuu(user) {
   const khung = document.getElementById("baiLuu");
   try {
     const snap = await getDocs(query(collection(db, "users", user.uid, "baiLuu"), orderBy("ngayTao", "desc")));
     if (snap.empty) {
       khung.innerHTML = `<p class="muted">Bạn chưa lưu bài nào. Ở trang mô phỏng, nhập dữ liệu rồi bấm
+<<<<<<< HEAD
         <b>💾 Lưu bài này</b> (dưới phần "Ví dụ có sẵn") để lưu lại và mở lại sau.</p>`;
+=======
+        <b>Lưu bài này</b> (dưới phần "Ví dụ có sẵn") để lưu lại và mở lại sau.</p>`;
+>>>>>>> dev
       return;
     }
     const theoId = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
@@ -173,7 +195,10 @@ async function taiBaiLuu(user) {
         </tbody>
       </table></div>`;
 
+<<<<<<< HEAD
     // Mở: gửi dữ liệu sang trang thuật toán (main.js tự điền vào form)
+=======
+>>>>>>> dev
     khung.querySelectorAll("[data-mo]").forEach(b => b.onclick = () => {
       const bai = theoId[b.dataset.mo];
       try { sessionStorage.setItem("napLai", JSON.stringify({ algoId: bai.algoId, values: bai.values, ten: bai.ten })); } catch (e) {}
@@ -223,7 +248,11 @@ async function taiBaiLuu(user) {
   }
 }
 
+<<<<<<< HEAD
 /* ---------- Lịch sử mô phỏng (users/{uid}/history) ---------- */
+=======
+// Lịch sử mô phỏng
+>>>>>>> dev
 async function taiLichSu(user) {
   const khung = document.getElementById("lichSu");
   try {
@@ -261,7 +290,6 @@ async function taiLichSu(user) {
 
     const theoId = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
 
-    // Mô phỏng lại: ghi tạm dữ liệu rồi mở trang thuật toán, main.js sẽ tự điền vào form
     khung.querySelectorAll("[data-chay]").forEach(b => b.onclick = () => {
       const h = theoId[b.dataset.chay];
       try { sessionStorage.setItem("napLai", JSON.stringify({ algoId: h.algoId, values: h.values })); } catch (e) {}
@@ -275,7 +303,11 @@ async function taiLichSu(user) {
       taiLichSu(user);
     });
 
+<<<<<<< HEAD
     /* ----- Chọn nhiều mục để xóa ----- */
+=======
+    // Chọn nhiều mục để xóa
+>>>>>>> dev
     const chonHet = document.getElementById("chonHet");
     const nutXoa = document.getElementById("xoaDaChon");
     const oChon = [...khung.querySelectorAll(".chon-muc")];
@@ -315,8 +347,11 @@ async function taiLichSu(user) {
   }
 }
 
+<<<<<<< HEAD
 // Hiện dữ liệu theo đúng thứ tự và tên ô nhập của thuật toán (lấy từ data.js)
 // VD: { type: "Hoán vị...", n: "4", m: "2" } -> "Bài toán = Hoán vị...  n = 4"   (bỏ ô m vì không dùng)
+=======
+>>>>>>> dev
 function tomTatDuLieu(algoId, values = {}) {
   const algo = ALGORITHMS.find(a => a.id === algoId);
   const dsO = algo ? algo.inputs : Object.keys(values).map(key => ({ key, label: key }));
