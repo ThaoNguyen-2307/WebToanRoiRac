@@ -501,11 +501,7 @@ function renderAlgoPage(algo) {
           <!-- BÀI CỦA TÔI: dữ liệu người dùng tự lưu (cần đăng nhập) -->
           <div class="bai-head">
             <h4>Bài của tôi</h4>
-<<<<<<< HEAD
-            <button class="link-nho" id="btnLuuBai" type="button" hidden>💾 Lưu bài này</button>
-=======
             <button class="link-nho" id="btnLuuBai" type="button" hidden>Lưu bài này</button>
->>>>>>> dev
           </div>
           <form class="luu-bai" id="formLuuBai" hidden>
             <input name="ten" maxlength="60" placeholder="Đặt tên cho bài, VD: Bài 3 trong slide" aria-label="Tên bài">
@@ -608,16 +604,11 @@ function dienDuLieu(values = {}) {
     const el = document.querySelector(`#inputForm [name="${key}"]`);
     if (el && val != null) el.value = val;
   }
-<<<<<<< HEAD
-  capNhatOHien();
-  veMaGia();
-=======
   dongBoOMaTran();        // ô ma trận dạng bảng vẽ lại theo dữ liệu mới
   baoLoiNhap(null);       // dữ liệu mới thì bỏ thông báo lỗi cũ
   capNhatOHien();
   veMaGia();
   veDeBai();              // đề bài đổi theo dữ liệu mới
->>>>>>> dev
 }
 
 function napLaiTuLichSu(algo) {
@@ -627,11 +618,7 @@ function napLaiTuLichSu(algo) {
       sessionStorage.removeItem("napLai");
       dienDuLieu(luu.values);
       addLog(luu.ten ? `Đã mở bài "${escapeHtml(luu.ten)}". Bấm "Bắt đầu mô phỏng" để chạy.`
-<<<<<<< HEAD
-                     : "Đã nạp lại dữ liệu từ lịch sử.");
-=======
         : "Đã nạp lại dữ liệu từ lịch sử.");
->>>>>>> dev
     }
   } catch (e) { }
 }
@@ -766,141 +753,6 @@ function goiYTenBai(values) {
   return tomTatDuLieu(conLai) || currentAlgo.name;
 }
 
-/* ---------- BÀI CỦA TÔI ----------
-   Người đã đăng nhập lưu lại dữ liệu mình tự nhập (VD 1 ma trận, 1 bài trong slide) kèm tên,
-   lần sau bấm vào tên là điền lại đúng dữ liệu đó. Lưu ở users/{uid}/baiLuu trên Firestore.  */
-let baiCuaToi = [];                 // danh sách bài đã lưu của thuật toán đang mở
-
-async function taiBaiCuaToi(algo) {
-  const khung = document.getElementById("baiCuaToi");
-  const nutLuu = document.getElementById("btnLuuBai");
-  if (!khung || currentAlgo !== algo) return;
-
-  let App;
-  try { App = await Promise.race([sanSang, new Promise((_, loi) => setTimeout(loi, 5000))]); }
-  catch (e) { khung.innerHTML = `<small class="hint">Không kết nối được máy chủ nên chưa dùng được chức năng này.</small>`; return; }
-
-  const trangThai = App.trangThai();
-  if (trangThai === "dang-tai") return;                 // chờ biết đăng nhập hay chưa (theoDoi sẽ gọi lại)
-  if (trangThai === "khach") {
-    nutLuu.hidden = true;
-    document.getElementById("formLuuBai").hidden = true;
-    khung.innerHTML = `<small class="hint"><a class="link" href="dang-nhap.html">Đăng nhập</a> để lưu dữ liệu bạn tự nhập
-      (VD một ma trận, một bài trong slide) và mở lại bất cứ lúc nào.</small>`;
-    return;
-  }
-
-  nutLuu.hidden = false;
-  try { baiCuaToi = await App.layBaiLuu(algo.id); }
-  catch (e) { console.error(e); khung.innerHTML = `<small class="hint">Không tải được bài đã lưu.</small>`; return; }
-  if (currentAlgo !== algo) return;
-
-  if (!baiCuaToi.length) {
-    khung.innerHTML = `<small class="hint">Chưa có bài nào. Nhập dữ liệu rồi bấm "💾 Lưu bài này".</small>`;
-    return;
-  }
-  khung.innerHTML = baiCuaToi.map((b, i) => `
-    <span class="chip chip-bai">
-      <button type="button" data-bai="${i}" title="${escapeHtml(tomTatDuLieu(giaTriDangDung(algo, b.values)))}">${escapeHtml(b.ten)}</button>
-      <button type="button" class="chip-xoa" data-xoa-bai="${i}" title="Xóa bài này" aria-label="Xóa bài ${escapeHtml(b.ten)}">×</button>
-    </span>`).join("");
-
-  khung.querySelectorAll("[data-bai]").forEach(nut => nut.onclick = () => {
-    const b = baiCuaToi[nut.dataset.bai];
-    dienDuLieu(b.values);
-    addLog(`Đã mở bài "${escapeHtml(b.ten)}". Bấm "Bắt đầu mô phỏng" để chạy.`);
-  });
-  khung.querySelectorAll("[data-xoa-bai]").forEach(nut => nut.onclick = async () => {
-    const b = baiCuaToi[nut.dataset.xoaBai];
-    if (!confirm(`Xóa bài "${b.ten}"?`)) return;
-    try { await App.xoaBai(b.id); taiBaiCuaToi(algo); }
-    catch (e) { tbLuuBai("Không xóa được, hãy thử lại.", "loi"); }
-  });
-}
-
-// Gắn sự kiện cho nút "Lưu bài này" và ô đặt tên
-function ganLuuBai() {
-  const form = document.getElementById("formLuuBai");
-  const oTen = form.elements.ten;
-
-  document.getElementById("btnLuuBai").onclick = () => {
-    tbLuuBai("");
-    // Dữ liệu phải hợp lệ thì mới cho lưu (giống khi bấm "Bắt đầu mô phỏng")
-    const loi = kiemTraDuLieu(currentAlgo);
-    baoLoiNhap(loi);
-    if (loi) return;
-    try { SOLVERS[currentAlgo.id]?.(readInputs()); }
-    catch (err) { baoLoiNhap({ key: err.key, loi: err.message }); return; }
-
-    // Đã lưu dữ liệu y hệt rồi thì báo, không lưu trùng
-    const giaTri = giaTriForm();
-    const khoa = JSON.stringify(giaTriDangDung(currentAlgo, giaTri));
-    const trung = baiCuaToi.find(b => JSON.stringify(giaTriDangDung(currentAlgo, b.values)) === khoa);
-    if (trung) return tbLuuBai(`Dữ liệu này đã được lưu với tên "${trung.ten}".`, "loi");
-
-    form.hidden = false;
-    oTen.value = goiYTenBai(giaTri).slice(0, 60);
-    oTen.focus();
-    oTen.select();
-  };
-
-  document.getElementById("huyLuuBai").onclick = () => { form.hidden = true; };
-  oTen.onkeydown = ev => { if (ev.key === "Escape") form.hidden = true; };
-
-  form.onsubmit = async ev => {
-    ev.preventDefault();
-    const ten = oTen.value.trim();
-    if (!ten) { oTen.focus(); return tbLuuBai("Hãy đặt tên cho bài.", "loi"); }
-    if (baiCuaToi.some(b => b.ten.toLowerCase() === ten.toLowerCase()))
-      return tbLuuBai(`Đã có bài tên "${ten}", hãy chọn tên khác.`, "loi");
-
-    const algo = currentAlgo;
-    const nut = form.querySelector(".primary");
-    nut.disabled = true;
-    try {
-      const App = await sanSang;
-      await App.luuBai(algo, ten, giaTriForm());
-      form.hidden = true;
-      tbLuuBai(`Đã lưu "${ten}". Lần sau bấm vào tên bài để điền lại dữ liệu.`, "ok");
-      taiBaiCuaToi(algo);
-    } catch (e) {
-      console.error(e);
-      tbLuuBai(e.code === "permission-denied"
-        ? "Máy chủ chưa cho phép lưu. Hãy cập nhật luật bảo mật Firestore (file firestore.rules)."
-        : "Không lưu được, hãy thử lại.", "loi");
-    } finally { nut.disabled = false; }
-  };
-}
-
-function tbLuuBai(chu, kieu = "ok") {
-  const k = document.getElementById("tbLuuBai");
-  k.textContent = chu;
-  k.className = "alert " + kieu;
-  k.hidden = !chu;
-}
-
-// Giá trị đang có trong form, dạng chuỗi như người dùng nhập: { type: "...", n: "4", ... }
-function giaTriForm() {
-  return Object.fromEntries(currentAlgo.inputs.map(inp =>
-    [inp.key, document.querySelector(`#inputForm [name="${inp.key}"]`).value]));
-}
-
-// Bỏ các ô không dùng tới (ô bị ẩn, VD ô m khi không chọn Tổ hợp) để so sánh / hiển thị
-function giaTriDangDung(algo, values = {}) {
-  const kq = {};
-  for (const inp of algo.inputs) {
-    if (inp.hienKhi && values[inp.hienKhi.key] !== inp.hienKhi.giaTri) continue;
-    if (values[inp.key] != null) kq[inp.key] = values[inp.key];
-  }
-  return kq;
-}
-
-// Tên gợi ý khi lưu, VD "Hoán vị của n phần tử · n = 4"
-function goiYTenBai(values) {
-  const { cheDo, ...conLai } = giaTriDangDung(currentAlgo, values);   // bỏ ô "Hiển thị" cho tên gọn
-  return tomTatDuLieu(conLai) || currentAlgo.name;
-}
-
 // Tạo 1 ô nhập liệu theo kiểu
 function renderInput(inp) {
   if (inp.type === "matrix") return oMaTranHTML(inp);      // ô ma trận dạng bảng: js/o-ma-tran.js
@@ -919,12 +771,6 @@ function renderInput(inp) {
   return `<label class="field" data-key="${inp.key}"><span>${inp.label}</span>${field}${goiY}</label>`;
 }
 
-<<<<<<< HEAD
-/* Mã giả theo lựa chọn: nếu thuật toán có maGiaTheo (VD bài Liệt kê có 3 dạng),
-   hiện mã giả cụ thể của dạng đang chọn; không có thì dùng mã giả chung algo.pseudo.
-   Các dạng giữ cùng số dòng nên con số "line" của từng bước vẫn tô đúng dòng.      */
-=======
->>>>>>> dev
 function veMaGia() {
   const khung = document.getElementById("pseudo");
   if (!khung) return;
@@ -941,10 +787,6 @@ function veMaGia() {
   if (dongDangTo != null) highlightLine(Number(dongDangTo));   // giữ dòng đang tô vàng
 }
 
-<<<<<<< HEAD
-// Ẩn/hiện các ô chỉ dùng cho một lựa chọn (khai báo bằng hienKhi trong data.js)
-=======
->>>>>>> dev
 function capNhatOHien() {
   for (const inp of currentAlgo.inputs) {
     if (!inp.hienKhi) continue;
@@ -967,21 +809,12 @@ function bindAlgoEvents() {
   });
 
   document.getElementById("btnRun").onclick = startSimulation;
-<<<<<<< HEAD
-  // Sửa dữ liệu: ẩn thông báo lỗi và xóa mô phỏng cũ (vì không còn đúng với dữ liệu mới)
-=======
->>>>>>> dev
   document.getElementById("inputForm").oninput = () => {
     baoLoiNhap(null);
     tbLuuBai("");
     capNhatOHien();
     veMaGia();
     if (sim.steps.length) resetSimulation();
-<<<<<<< HEAD
-  };
-  capNhatOHien();
-  veMaGia();
-=======
     veDeBai();                                   // đề bài tự đổi theo dữ liệu đang nhập
   };
   ganOMaTran(currentAlgo);
@@ -990,7 +823,6 @@ function bindAlgoEvents() {
   capNhatOHien();
   veMaGia();
   veDeBai();
->>>>>>> dev
   document.getElementById("btnNext").onclick = () => goToStep(sim.index + 1);
   document.getElementById("btnPrev").onclick = () => goToStep(sim.index - 1);
   document.getElementById("btnReset").onclick = resetSimulation;
@@ -1014,13 +846,6 @@ function readInputs() {
 
 const sim = { steps: [], index: -1, timer: null };
 
-<<<<<<< HEAD
-/* SOLVERS (hàm giải) và VE (hàm vẽ) được khai báo trong data.js,
-   mỗi thuật toán tự đăng ký trong file riêng ở js/thuat-toan/ (VD: hanoi.js). */
-
-// Bản mô phỏng tạm khi chưa có hàm giải: đi qua lần lượt từng dòng mã giả
-=======
->>>>>>> dev
 function demoSteps(algo) {
   return algo.pseudo.map((line, i) => ({
     line: i,
@@ -1029,13 +854,6 @@ function demoSteps(algo) {
   }));
 }
 
-<<<<<<< HEAD
-/* Kiểm tra dữ liệu nhập. Sai -> trả về { key, loi }, đúng -> null.
-   Ô số chỉ cần là số nguyên dương (không âm, không có chữ).
-   Các ràng buộc riêng (VD m ≤ n, dữ liệu quá lớn) do hàm giải tự báo bằng loiDuLieu(). */
-function kiemTraDuLieu(algo) {
-  for (const inp of algo.inputs) {
-=======
 function kiemTraDuLieu(algo) {
   for (const inp of algo.inputs) {
     if (inp.type === "matrix") {                                 // ma trận: không chữ, không số âm, phải vuông
@@ -1043,7 +861,6 @@ function kiemTraDuLieu(algo) {
       if (kq.loi) return { key: inp.key, loi: kq.loi };
       continue;
     }
->>>>>>> dev
     if (inp.type !== "number" || oDangAn(inp.key)) continue;     // ô đang ẩn thì không cần kiểm tra
     const chu = document.querySelector(`#inputForm [name="${inp.key}"]`).value.trim();
     const so = Number(chu);
@@ -1127,11 +944,7 @@ function goToStep(i) {
 function drawState(step) {
   const ve = VE[currentAlgo.id];
   if (ve && step.state) {                     // thuật toán đã có hình vẽ riêng
-<<<<<<< HEAD
-    document.getElementById("viz").innerHTML = `<div class="viz-content">${ve(step)}</div>`;
-=======
     document.getElementById("viz").innerHTML = `${sim.deBaiGon || ""}<div class="viz-content">${ve(step)}</div>`;
->>>>>>> dev
     return;
   }
   document.getElementById("viz").innerHTML = `
@@ -1212,8 +1025,4 @@ window.addEventListener("hashchange", router);
 renderTopNav();
 renderSidebar();
 router();
-<<<<<<< HEAD
-// Đăng nhập / đăng xuất khi đang mở trang thuật toán -> vẽ lại phần "Bài của tôi"
-=======
->>>>>>> dev
 sanSang.then(App => App.theoDoi(() => { if (currentAlgo && document.getElementById("baiCuaToi")) taiBaiCuaToi(currentAlgo); }));

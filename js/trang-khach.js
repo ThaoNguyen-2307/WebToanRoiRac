@@ -1,19 +1,3 @@
-<<<<<<< HEAD
-/* =========================================================
-   trang-khach.js — NỐI TRANG KHÁCH (index.html) VỚI FIREBASE
-   - Hiện nút Đăng nhập / Đăng ký hoặc tên người dùng trên thanh tiêu đề
-   - Cung cấp cho main.js đối tượng App:
-       trangThai()             -> "dang-tai" | "khach" | "thanh-vien"
-       theoDoi(callback)       -> gọi callback mỗi khi đăng nhập / đăng xuất
-       layViDu(algoId)         -> danh sách ví dụ do admin nhập
-       layLichSu(soLuong)      -> lịch sử mô phỏng của người đang đăng nhập (mới nhất trước)
-       luuLichSu(algo, values) -> lưu 1 lần mô phỏng (chỉ khi đã đăng nhập)
-       layBaiLuu(algoId)       -> "Bài của tôi": dữ liệu người dùng tự lưu cho thuật toán này
-       luuBai(algo, ten, values), xoaBai(id)
-   Khách chưa đăng nhập vẫn dùng web bình thường, chỉ không lưu lịch sử.
-   ========================================================= */
-=======
->>>>>>> dev
 import { db, daCauHinh, theoDoiDangNhap, veThanhNguoiDung } from "./firebase.js";
 import { collection, query, where, orderBy, limit, getDocs, addDoc, deleteDoc, doc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -63,15 +47,8 @@ const App = {
     return true;
   },
 
-<<<<<<< HEAD
-  /* ----- BÀI CỦA TÔI: users/{uid}/baiLuu/{id} = { algoId, algoName, ten, values, ngayTao } ----- */
   async layBaiLuu(algoId) {
     if (!nguoiDung) return [];
-    // Chỉ lọc theo algoId rồi tự sắp xếp, để Firestore không đòi tạo chỉ mục (index) kép
-=======
-  async layBaiLuu(algoId) {
-    if (!nguoiDung) return [];
->>>>>>> dev
     const snap = await getDocs(query(collection(db, "users", nguoiDung.uid, "baiLuu"), where("algoId", "==", algoId)));
     return snap.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (b.ngayTao?.toMillis?.() || 0) - (a.ngayTao?.toMillis?.() || 0));

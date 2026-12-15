@@ -156,10 +156,6 @@ function veBangTaiKhoan(admin) {
   document.querySelectorAll("[data-vaitro]").forEach(sel => sel.onchange = () =>
     capNhatTaiKhoan(admin, sel.dataset.vaitro, { vaiTro: sel.value }, "Đã đổi vai trò."));
 
-<<<<<<< HEAD
-  // Bấm vào ảnh của 1 người dùng -> đổi ảnh đại diện cho người đó
-=======
->>>>>>> dev
   document.querySelectorAll("[data-anh]").forEach(btn => btn.onclick = async () => {
     const u = dsTaiKhoan.find(x => x.uid === btn.dataset.anh);
     const anhMoi = await moDoiAnh(u.anh || "", u.ten);
@@ -227,10 +223,6 @@ async function taiViDu() {
   }
 }
 
-<<<<<<< HEAD
-// Hiện dữ liệu ví dụ bằng tên ô nhập (lấy từ data.js), bỏ các ô không dùng
-=======
->>>>>>> dev
 function tomTatViDu(values = {}) {
   const algo = ALGORITHMS.find(a => a.id === algoDangChon);
   return algo.inputs
@@ -268,11 +260,6 @@ function veDanhSachViDu() {
   });
 }
 
-<<<<<<< HEAD
-// Form thêm / sửa: các ô nhập lấy đúng theo thuật toán trong data.js,
-// cùng cách ẩn/hiện ô (hienKhi) và cùng cách kiểm tra dữ liệu như trang mô phỏng
-=======
->>>>>>> dev
 function veFormViDu() {
   const algo = ALGORITHMS.find(a => a.id === algoDangChon);
   const vd = dsViDu.find(v => v.id === dangSua);
@@ -307,10 +294,6 @@ function veFormViDu() {
   const khungO = key => form.querySelector(`.field[data-key="${key}"]`);
   const dangAn = key => khungO(key).style.display === "none";
 
-<<<<<<< HEAD
-  // Ô có hienKhi (VD ô m chỉ dùng cho tổ hợp): chỉ hiện khi đang chọn đúng lựa chọn
-=======
->>>>>>> dev
   function capNhatOHien() {
     for (const inp of algo.inputs) {
       if (inp.hienKhi) khungO(inp.key).style.display = oNhap(inp.hienKhi.key).value === inp.hienKhi.giaTri ? "" : "none";
@@ -333,10 +316,6 @@ function veFormViDu() {
     const tieuDe = form.elements.tieuDe.value.trim();
     if (!tieuDe) return baoLoi("tieuDe", "Vui lòng nhập tiêu đề.");
 
-<<<<<<< HEAD
-    // 1. Lấy dữ liệu các ô đang hiện, kiểm tra ô số là số nguyên dương
-=======
->>>>>>> dev
     const values = {}, input = {};
     for (const inp of algo.inputs) {
       if (dangAn(inp.key)) continue;                     // ô đang ẩn thì không lưu
@@ -351,10 +330,6 @@ function veFormViDu() {
       values[inp.key] = chu;
     }
 
-<<<<<<< HEAD
-    // 2. Chạy thử thuật toán để bắt các ràng buộc riêng (VD m ≤ n, dữ liệu quá lớn)
-=======
->>>>>>> dev
     const giai = SOLVERS[algo.id];
     if (giai) {
       try { giai(input); }
