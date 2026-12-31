@@ -23,7 +23,10 @@ service cloud.firestore {
                     && request.resource.data.vaiTro == 'user'
                     && request.resource.data.biKhoa == false;
 
-      allow update: if laAdmin() ||
+      // Admin được sửa hồ sơ người khác, trừ ảnh đại diện ("anh")
+      allow update: if (laAdmin() &&
+                        (request.auth.uid == uid ||
+                         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['anh']))) ||
                     (daDangNhap() && request.auth.uid == uid &&
                      !request.resource.data.diff(resource.data).affectedKeys().hasAny(['vaiTro', 'biKhoa']));
 

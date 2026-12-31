@@ -137,7 +137,9 @@ function veBangTaiKhoan(admin) {
         const laToi = u.uid === admin.uid;     // không cho tự đổi quyền / tự khóa chính mình
         return `<tr>
           <td><div class="user-cell">
-              <button class="doi-anh nho" data-anh="${u.uid}" type="button" title="Đổi ảnh của ${e(u.ten)}">${anhDaiDien(u.anh, u.ten)}</button>
+              ${laToi
+                ? `<button class="doi-anh nho" data-anh="${u.uid}" type="button" title="Đổi ảnh đại diện của bạn">${anhDaiDien(u.anh, u.ten)}</button>`
+                : anhDaiDien(u.anh, u.ten)}
               <div><strong>${e(u.ten)}</strong>${laToi ? ` <span class="tag">Bạn</span>` : ""}<small>${e(u.email)}</small></div></div></td>
           <td>${tenCachDangNhap(u.dangNhapBang)}</td>
           <td><select data-vaitro="${u.uid}" ${laToi ? "disabled" : ""}>
@@ -161,8 +163,8 @@ function veBangTaiKhoan(admin) {
     const anhMoi = await moDoiAnh(u.anh || "", u.ten);
     if (anhMoi === null) return;
     await capNhatTaiKhoan(admin, u.uid, { anh: anhMoi },
-      anhMoi ? `Đã đổi ảnh đại diện của ${u.ten}.` : `Đã xóa ảnh đại diện của ${u.ten}.`);
-    if (u.uid === admin.uid) veThanhNguoiDung(admin, u);    // đổi ảnh của chính mình -> cập nhật thanh menu
+      anhMoi ? "Đã đổi ảnh đại diện." : "Đã xóa ảnh đại diện.");
+    veThanhNguoiDung(admin, u);    // cập nhật ảnh trên thanh menu
   });
 
   document.querySelectorAll("[data-khoa]").forEach(btn => btn.onclick = () => {
