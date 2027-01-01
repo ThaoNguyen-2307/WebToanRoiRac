@@ -1,6 +1,6 @@
-const DE_QUY = "Đệ quy thường (vét cạn)";
-const TOP_DOWN = "QHĐ top-down (có bảng nhớ)";
-const BOTTOM_UP = "QHĐ bottom-up (vòng lặp)";
+const DE_QUY = "Đệ quy thường";
+const TOP_DOWN = "QHĐ top-down";
+const BOTTOM_UP = "QHĐ bottom-up";
 
 function fibSo(n) {
   let truoc = 1n, hienTai = 1n;

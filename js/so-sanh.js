@@ -125,7 +125,7 @@ SO_SANH.balo = input => {
 SO_SANH.bfsdfs = input => {
   const hang = [];
   const thuTu = {};
-  for (const mode of ["BFS (chiều rộng)", "DFS (chiều sâu)"]) {
+  for (const mode of ["BFS", "DFS"]) {
     const r = chayThu("bfsdfs", { ...input, mode });
     if (!r.steps) throw new Error(r.loi);
     const s = r.steps.at(-1).state;
@@ -134,7 +134,7 @@ SO_SANH.bfsdfs = input => {
     hang.push([mode, s.thuTu.map(v => v + 1).join(" → "), canh.join(", ") || "–",
       mode.startsWith("BFS") ? "Hàng đợi (vào trước ra trước)" : "Đệ quy / ngăn xếp (vào sau ra trước)"]);
   }
-  const giong = thuTu["BFS (chiều rộng)"].join() === thuTu["DFS (chiều sâu)"].join();
+  const giong = thuTu["BFS"].join() === thuTu["DFS"].join();
   return {
     tieuDe: `So sánh BFS và DFS, xuất phát từ đỉnh ${input.start}`,
     cot: ["Thuật toán", "Thứ tự thăm", "Cạnh của cây duyệt", "Cấu trúc dữ liệu"],

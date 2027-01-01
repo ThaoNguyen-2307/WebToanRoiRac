@@ -1,6 +1,6 @@
 const TSP_NHANH_CAN = "Nhánh cận";
-const TSP_VET_CAN = "Vét cạn (quay lui, không cắt nhánh)";
-const TSP_THAM_LAM = "Láng giềng gần nhất (tham lam)";
+const TSP_VET_CAN = "Vét cạn quay lui";
+const TSP_THAM_LAM = "Tham lam chọn nơi gần nhất";
 const TSP_SO_NUT_VE = 90;          // cây tìm kiếm nhiều nút hơn thì không vẽ
 
 function tspToiUu(mt, s) {

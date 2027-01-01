@@ -1,4 +1,4 @@
-const DUYET_BFS = "BFS (chiều rộng)";
+const DUYET_BFS = "BFS";
 
 SOLVERS.bfsdfs = function (input) {
   const mt = docMaTran(input.matrix);
